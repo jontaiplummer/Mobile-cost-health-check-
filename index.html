@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Cost Health Check — DBFB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --navy:#1e2d5e;
+  --navy-mid:#263269;
+  --navy-light:#3a4d8f;
+  --coral:#eb5e5a;
+  --coral-dark:#c94a46;
+  --teal:#2fa8a7;
+  --teal-light:#e4f5f5;
+  --amber:#e8941a;
+  --amber-light:#fff4e0;
+  --red:#d93b3b;
+  --red-light:#fdf0f0;
+  --green:#1b8c5e;
+  --green-light:#e6f5ee;
+  --white:#ffffff;
+  --surface:#f5f6fa;
+  --border:#dde0ec;
+  --text-1:#111827;
+  --text-2:#4b5578;
+  --text-3:#9299b5;
+  --r-sm:6px;
+  --r-md:10px;
+  --r-lg:16px;
+  --r-xl:22px;
+}
+
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--text-1);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── HEADER ── */
+.site-header{background:var(--navy);position:relative;overflow:hidden}
+.site-header::before{content:'';position:absolute;top:-120px;right:-100px;width:500px;height:500px;border-radius:50%;background:rgba(255,255,255,0.025);pointer-events:none}
+.site-header::after{content:'';position:absolute;bottom:-80px;left:-60px;width:300px;height:300px;border-radius:50%;background:rgba(235,94,90,0.08);pointer-events:none}
+.header-inner{max-width:700px;margin:0 auto;padding:2rem 1.5rem 2.25rem;position:relative;z-index:1}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:1.75rem}
+.brand-mark{background:var(--coral);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.brand-mark svg{width:18px;height:18px;fill:white}
+.brand-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:white;letter-spacing:-0.01em}
+.header-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--coral);margin-bottom:8px}
+.header-h1{font-family:'Syne',sans-serif;font-size:clamp(28px,5.5vw,42px);font-weight:800;color:white;line-height:1.1;letter-spacing:-0.03em;margin-bottom:10px}
+.header-h1 em{font-style:normal;color:var(--teal)}
+.header-sub{font-size:14px;color:rgba(255,255,255,0.6);line-height:1.65;max-width:460px}
+
+/* ── STEP TRACK ── */
+.step-track-wrap{max-width:700px;margin:0 auto;padding:1.5rem 1.5rem 0}
+.step-track{display:flex;align-items:center}
+.st-item{display:flex;align-items:center;flex:1}
+.st-bubble{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text-3);flex-shrink:0;transition:all .25s;position:relative;z-index:1}
+.st-bubble.active{border-color:var(--navy);background:var(--navy);color:white}
+.st-bubble.done{border-color:var(--teal);background:var(--teal);color:white}
+.st-connector{flex:1;height:2px;background:var(--border);transition:background .25s;margin:0 3px}
+.st-connector.done{background:var(--teal)}
+.st-labels{display:flex;margin-top:7px}
+.st-lbl{flex:1;font-size:11px;font-weight:500;color:var(--text-3);padding-left:6px}
+.st-lbl.active{color:var(--navy);font-weight:600}
+.st-lbl.done{color:var(--teal)}
+
+/* ── LAYOUT ── */
+.main{max-width:700px;margin:0 auto;padding:1.5rem 1.5rem 4rem}
+
+/* ── CARD ── */
+.card{background:white;border-radius:var(--r-xl);border:1px solid var(--border);padding:1.75rem;margin-bottom:1rem}
+.card-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text-1);margin-bottom:4px;letter-spacing:-0.01em}
+.card-sub{font-size:13px;color:var(--text-2);margin-bottom:1.5rem;line-height:1.5}
+
+/* ── FORM ── */
+.field{margin-bottom:1.25rem}
+.field:last-of-type{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-1);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:7px}
+.field label .opt{font-weight:400;color:var(--text-3);text-transform:none;letter-spacing:0}
+
+select,input[type=text],input[type=email],input[type=tel]{
+  width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--r-md);
+  font-family:'Inter',sans-serif;font-size:14px;color:var(--text-1);background:white;
+  transition:border-color .18s,box-shadow .18s;outline:none;appearance:none;-webkit-appearance:none
+}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234b5578' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select:focus,input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,45,94,0.09)}
+
+/* SLIDER */
+.slider-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--border);outline:none;cursor:pointer}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--navy);border:3px solid white;box-shadow:0 1px 4px rgba(30,45,94,.25);cursor:pointer}
+.slider-row input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--navy);border:3px solid white;cursor:pointer}
+.slider-amount{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--navy);min-width:80px;text-align:right;letter-spacing:-0.02em}
+.slider-limits{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3)}
+
+/* CHIP SELECTOR */
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.chip{padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;font-weight:500;color:var(--text-2);cursor:pointer;transition:all .15s;text-align:center;background:white;user-select:none}
+.chip:hover{border-color:var(--navy);color:var(--navy)}
+.chip.selected{border-color:var(--navy);background:var(--navy);color:white}
+
+/* UPLOAD */
+.upload-zone{border:1.5px dashed var(--border);border-radius:var(--r-md);padding:1.25rem;text-align:center;cursor:pointer;background:var(--surface);transition:all .18s}
+.upload-zone:hover{border-color:var(--teal);background:var(--teal-light)}
+.uz-icon{width:36px;height:36px;background:rgba(30,45,94,.07);border-radius:8px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.uz-icon svg{width:18px;height:18px;stroke:var(--navy);fill:none}
+.uz-main{font-size:13px;font-weight:500;color:var(--text-1)}
+.uz-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.upload-done{display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--green-light);border-radius:var(--r-md);font-size:13px;font-weight:500;color:var(--green)}
+.upload-done svg{width:16px;height:16px;stroke:var(--green);fill:none;flex-shrink:0}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0 1.25rem}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-text{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
+
+/* BUTTON */
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 24px;border:none;border-radius:var(--r-md);font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .18s;letter-spacing:-.01em}
+.btn-coral{background:var(--coral);color:white}
+.btn-coral:hover{background:var(--coral-dark);transform:translateY(-1px);box-shadow:0 5px 16px rgba(235,94,90,.3)}
+.btn-coral:active{transform:none}
+.btn-navy{background:var(--navy);color:white}
+.btn-navy:hover{background:#172250;transform:translateY(-1px);box-shadow:0 5px 16px rgba(30,45,94,.3)}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+
+/* LOADING */
+.loading-wrap{text-align:center;padding:3.5rem 1rem}
+.loader-ring{position:relative;width:72px;height:72px;margin:0 auto 1.75rem}
+.ring-a,.ring-b{position:absolute;inset:0;border-radius:50%;border:3px solid transparent}
+.ring-a{border-top-color:var(--navy);animation:spin 1s linear infinite}
+.ring-b{inset:10px;border-top-color:var(--coral);animation:spin .65s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-h{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text-1);margin-bottom:8px;letter-spacing:-0.02em}
+.loading-msg{font-size:14px;color:var(--text-2);min-height:20px}
+.loading-track{width:220px;height:3px;background:var(--border);border-radius:2px;margin:1.75rem auto 0;overflow:hidden}
+.loading-fill{height:100%;background:var(--navy);border-radius:2px;animation:lfill 2.8s ease-out forwards}
+@keyframes lfill{from{width:0}to{width:100%}}
+
+/* ── RESULTS ── */
+.fade-in{opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease}
+.fade-in.show{opacity:1;transform:none}
+
+/* SCORE HERO */
+.score-hero{background:var(--navy);border-radius:var(--r-xl);padding:2rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.score-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.03)}
+.score-hero-inner{position:relative;z-index:1;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.score-dial-wrap{flex-shrink:0}
+.score-dial{position:relative;width:120px;height:120px}
+.score-dial svg{width:120px;height:120px;transform:rotate(-90deg)}
+.dial-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:8}
+.dial-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) .2s}
+.dial-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.dial-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;line-height:1;letter-spacing:-0.03em}
+.dial-denom{font-size:11px;color:rgba(255,255,255,.5);font-weight:500}
+.score-hero-text{flex:1;min-width:200px}
+.score-grade-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.score-verdict{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:white;line-height:1.2;margin-bottom:8px;letter-spacing:-.02em}
+.score-desc{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6}
+
+/* BENCHMARK CARD */
+.bench-card{background:white;border-radius:var(--r-xl);border:1px solid var(--border);padding:1.5rem;margin-bottom:1rem}
+.bench-header{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem}
+.bench-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bench-icon svg{width:18px;height:18px;fill:none}
+.bench-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.bench-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text-1);margin-top:2px;letter-spacing:-.01em}
+.bench-bars{display:flex;flex-direction:column;gap:12px}
+.bench-row{display:flex;flex-direction:column;gap:5px}
+.bench-row-header{display:flex;justify-content:space-between;align-items:baseline}
+.bench-row-label{font-size:12px;font-weight:500;color:var(--text-2)}
+.bench-row-val{font-size:12px;font-weight:600;color:var(--text-1)}
+.bench-track{height:7px;background:var(--surface);border-radius:4px;overflow:visible;position:relative}
+.bench-bar{height:7px;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.bench-marker{position:absolute;top:-3px;height:13px;width:2px;background:var(--text-1);border-radius:1px}
+.bench-marker-label{position:absolute;top:-18px;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--text-2);white-space:nowrap}
+.bench-legend{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
+.bench-leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-3)}
+.bench-leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* COMPONENT SCORES */
+.scores-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+@media(max-width:480px){.scores-grid{grid-template-columns:1fr}}
+.score-tile{background:white;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem}
+.tile-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.tile-icon svg{width:17px;height:17px;fill:none}
+.tile-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.tile-score-row{display:flex;align-items:baseline;gap:4px;margin-bottom:6px}
+.tile-score{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.tile-denom{font-size:13px;color:var(--text-3)}
+.tile-bar-bg{height:4px;background:var(--surface);border-radius:2px;margin-bottom:8px}
+.tile-bar-fill{height:4px;border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.tile-verdict{font-size:12px;color:var(--text-2);line-height:1.5}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge svg{width:11px;height:11px;stroke:currentColor;fill:none;flex-shrink:0}
+.badge-red{background:#fde8e8;color:#b91c1c}
+.badge-amber{background:var(--amber-light);color:#92400e}
+.badge-green{background:var(--green-light);color:#065f46}
+.badge-teal{background:var(--teal-light);color:#0e6e6d}
+.badge-navy{background:rgba(30,45,94,.08);color:var(--navy)}
+
+/* OVERSPEND SIGNAL */
+.signal-card{border-radius:var(--r-xl);padding:1.5rem;margin-bottom:1rem;border-left:4px solid}
+.signal-card.risk{background:var(--red-light);border-color:var(--red)}
+.signal-card.caution{background:var(--amber-light);border-color:var(--amber)}
+.signal-card.good{background:var(--green-light);border-color:var(--green)}
+.signal-eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.signal-card.risk .signal-eyebrow{color:var(--red)}
+.signal-card.caution .signal-eyebrow{color:var(--amber)}
+.signal-card.good .signal-eyebrow{color:var(--green)}
+.signal-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.signal-card.risk .signal-val{color:var(--red)}
+.signal-card.caution .signal-val{color:var(--amber)}
+.signal-card.good .signal-val{color:var(--green)}
+.signal-desc{font-size:13px;color:var(--text-2);line-height:1.6}
+
+/* CTA SECTION */
+.cta-section{background:var(--navy);border-radius:var(--r-xl);padding:2rem;margin-top:.5rem}
+.cta-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.cta-h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white;line-height:1.2;margin-bottom:6px;letter-spacing:-.02em}
+.cta-sub{font-size:13px;color:rgba(255,255,255,.6);margin-bottom:1.5rem;line-height:1.6}
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.cta-grid{grid-template-columns:1fr}}
+.cta-section .field label{color:rgba(255,255,255,.7);font-size:11px}
+.cta-section input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:white}
+.cta-section input::placeholder{color:rgba(255,255,255,.3)}
+.cta-section input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,168,167,.18)}
+.consent-wrap{display:flex;align-items:flex-start;gap:10px;margin:1.25rem 0;padding:12px;background:rgba(255,255,255,.05);border-radius:var(--r-md)}
+.consent-wrap input[type=checkbox]{width:17px;height:17px;margin-top:1px;accent-color:var(--teal);cursor:pointer;flex-shrink:0}
+.consent-wrap label{font-size:12px;color:rgba(255,255,255,.6);cursor:pointer;line-height:1.5}
+.trust-strip{display:flex;flex-wrap:wrap;gap:14px;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08)}
+.trust-item{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.45)}
+.trust-item svg{width:12px;height:12px;stroke:var(--teal);fill:none;flex-shrink:0}
+.thank-wrap{text-align:center;padding:2rem 1rem}
+.thank-icon{width:60px;height:60px;background:rgba(47,168,167,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.thank-icon svg{width:28px;height:28px;stroke:var(--teal);fill:none}
+.thank-h{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:white;margin-bottom:6px;letter-spacing:-.02em}
+.thank-p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6}
+
+/* DISCLAIMER */
+.disclaimer{font-size:11px;color:var(--text-3);margin-top:.75rem;padding:10px 14px;background:rgba(30,45,94,.04);border-radius:var(--r-md);line-height:1.6}
+
+/* FOOTER */
+footer{max-width:700px;margin:0 auto;padding:0 1.5rem 2.5rem;font-size:11px;color:var(--text-3);text-align:center;line-height:1.7}
+
+@media(max-width:520px){
+  .header-inner{padding:1.5rem 1.25rem}
+  .main{padding:1.25rem 1.25rem 3rem}
+  .card{padding:1.25rem}
+  .cta-section{padding:1.5rem}
+  .score-hero{padding:1.5rem}
+  .score-hero-inner{flex-direction:column;align-items:flex-start;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <span class="brand-name">DBFB</span>
+    </div>
+    <p class="header-eyebrow">Free Business Tool</p>
+    <h1 class="header-h1">Mobile Cost<br><em>Health Check</em></h1>
+    <p class="header-sub">Answer five questions and get your personalised Mobile Cost Health Score — benchmarked against current UK business market data.</p>
+  </div>
+</header>
+
+<div id="step-track-root" style="max-width:700px;margin:0 auto;padding:1.5rem 1.5rem 0"></div>
+<main class="main" id="app"></main>
+
+<footer>
+  Benchmarks based on published UK business mobile market data and industry analysis. Health Score is a directional indicator, not a guaranteed saving. Exact savings depend on your usage profile, contract terms, and product mix — confirmed by your DBFB specialist. DBFB Ltd.
+</footer>
+
+<script>
+/* ─── STATE ─── */
+const S={
+  step:1,
+  lines:'',network:'',spend:250,
+  contractAge:'',usage:'',
+  fileUploaded:false,fileName:'',
+  name:'',business:'',email:'',phone:'',consent:true,submitted:false
+};
+
+/* ─── DATA ─── */
+const LINE_MID={'1-2':1.5,'3-5':4,'6-10':8,'11-25':18,'26-50':38,'50+':60};
+
+const NETWORK_CONFIG={
+  'EE':      {spend_score:4,coverage:9,flex:5,smb:5,note:'Strong coverage but consistently premium-priced for SMBs. Rarely the best value option at renewal.'},
+  'O2':      {spend_score:6,coverage:8,flex:7,smb:7,note:'Good SMB flexibility. Better tariffs are often available, especially if your contract is over 18 months old.'},
+  'Vodafone':{spend_score:3,coverage:8,flex:5,smb:4,note:'Enterprise-grade infrastructure at enterprise prices. SMBs frequently overpay significantly on Vodafone.'},
+  'Three':   {spend_score:8,coverage:6,flex:7,smb:8,note:'Best data value of the major networks. Rural coverage gaps are the main risk for field-based teams.'},
+  'Sky Mobile':{spend_score:6,coverage:7,flex:8,smb:6,note:'Flexible rollover data is a genuine differentiator, but business account management tools are limited.'},
+  'iD Mobile':{spend_score:7,coverage:7,flex:6,smb:6,note:'Competitive base rates, but limited business-specific features. Worth reviewing against current market.'},
+  'Virgin Mobile':{spend_score:5,coverage:7,flex:5,smb:5,note:'Many legacy Virgin customers are on outdated tariff structures. A review almost always surfaces savings.'},
+  'Other':   {spend_score:5,coverage:6,flex:5,smb:5,note:'Independent providers vary widely. Without benchmarking your specific contract, it\'s hard to assess fit.'}
+};
+
+const CONTRACT_PENALTY={'under-12':0,'12-24':0,'24-36':15,'over-36':30,'unsure':20};
+const USAGE_CONFIG={
+  'data-heavy': {label:'Data heavy',note:'High data usage on older contracts is a primary driver of overspend.'},
+  'calls-heavy': {label:'Calls heavy',note:'Heavy call users often benefit from pooled minute plans unavailable on standard tariffs.'},
+  'mixed':       {label:'Mixed',note:'Mixed usage profiles benefit most from bespoke pooled or shared data arrangements.'},
+  'light':       {label:'Light / SIM-only',note:'Light users are frequently over-subscribed — paying for data allowances they never consume.'}
+};
+
+/* UK MARKET BENCHMARKS (£/line/month, SMB SIM-only) */
+const BENCH={low:10,market:15,high:24,premium:35};
+
+const MSGS=['Scoring your contract inputs…','Benchmarking against UK market data…','Calculating your cost health indicators…','Preparing your personalised report…'];
+
+/* ─── ICONS ─── */
+const ic=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${x}>${d}</svg>`;
+const iCheck=x=>ic('<polyline points="20 6 9 17 4 12"/>',x);
+const iAlert=x=>ic('<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',x);
+const iTrend=x=>ic('<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>',x);
+const iShield=x=>ic('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',x);
+const iStar=x=>ic('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',x);
+const iPhone=x=>ic('<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',x);
+const iMail=x=>ic('<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',x);
+const iBuild=x=>ic('<rect x="2" y="7" width="20" height="15" rx="1"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>',x);
+const iUpload=x=>ic('<polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>',x);
+const iFileOk=x=>ic('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/>',x);
+const iArrow=x=>ic('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',x);
+const iClock=x=>ic('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',x);
+const iUsers=x=>ic('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',x);
+const iTarget=x=>ic('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',x);
+const iPound=x=>ic('<line x1="9" y1="12" x2="15" y2="12"/><path d="M5 19h14M9 7a3 3 0 016 0v5H8"/>',x);
+
+/* ─── SCORE ENGINE ─── */
+function calcScore(){
+  const lines=LINE_MID[S.lines]||4;
+  const perLine=S.spend/lines;
+  const net=NETWORK_CONFIG[S.network]||NETWORK_CONFIG['Other'];
+
+  // SPEND SCORE (0-100): how well per-line cost sits vs market
+  let spendPct=0;
+  if(perLine<=BENCH.market) spendPct=85+(BENCH.market-perLine)*2;
+  else if(perLine<=BENCH.high) spendPct=85-((perLine-BENCH.market)/(BENCH.high-BENCH.market))*45;
+  else spendPct=Math.max(5,40-((perLine-BENCH.high)/10)*15);
+  spendPct=Math.min(100,Math.max(5,Math.round(spendPct)));
+
+  // CONTRACT AGE SCORE
+  const agePenalty=CONTRACT_PENALTY[S.contractAge]||15;
+  const contractScore=Math.max(20,100-agePenalty*2.5);
+
+  // NETWORK SCORE (composite of provider fit metrics)
+  const netScore=Math.round((net.spend_score+net.smb+net.flex)/3*10);
+
+  // USAGE EFFICIENCY
+  let usageScore=70;
+  if(S.usage==='light') usageScore=perLine<12?75:45;
+  if(S.usage==='data-heavy') usageScore=perLine>20?40:70;
+  if(S.usage==='calls-heavy') usageScore=60;
+  if(S.usage==='mixed') usageScore=65;
+
+  // OVERALL (weighted)
+  const overall=Math.round(spendPct*.4+contractScore*.25+netScore*.2+usageScore*.15);
+
+  // BENCHMARK POSITION
+  const benchPct=Math.min(100,Math.round((perLine/BENCH.premium)*100));
+  const marketPct=Math.round((BENCH.market/BENCH.premium)*100);
+
+  return{
+    overall:Math.min(100,Math.max(8,overall)),
+    spendScore:spendPct,
+    contractScore:Math.round(contractScore),
+    netScore,
+    usageScore,
+    perLine:Math.round(perLine),
+    benchPct,marketPct,
+    lines:Math.round(lines),
+    net
+  };
+}
+
+function gradeFromScore(s){
+  if(s>=75) return{grade:'Low Risk',cls:'green',dialColor:'#1b8c5e',dialDim:'good'};
+  if(s>=50) return{grade:'Review Recommended',cls:'amber',dialColor:'#e8941a',dialDim:'caution'};
+  return{grade:'Likely Overspending',cls:'red',dialColor:'#d93b3b',dialDim:'risk'};
+}
+
+function overspendSignal(perLine,lines){
+  if(perLine>BENCH.high){
+    const lo=Math.round((perLine-BENCH.high)*lines);
+    const hi=Math.round((perLine-BENCH.market)*lines);
+    return{type:'risk',label:'Overspend Indicator',val:`£${lo}–£${hi}/month above benchmark`,desc:`Your per-line spend of £${perLine}/line is above the current UK business benchmark of £${BENCH.market}–£${BENCH.high}/line. This is a strong indicator your account should be reviewed.`};
+  }
+  if(perLine>BENCH.market){
+    return{type:'caution',label:'Marginal Overspend',val:`£${perLine}/line — above market midpoint`,desc:`Your spend sits in the upper range of the market benchmark (£${BENCH.market}–£${BENCH.high}/line). A review could still yield meaningful savings.`};
+  }
+  return{type:'good',label:'Within Benchmark Range',val:`£${perLine}/line — market-rate`,desc:`Your per-line cost is within the current UK benchmark range (£${BENCH.low}–£${BENCH.market}/line). Savings may still be available depending on your contract terms and usage profile.`};
+}
+
+/* ─── PROGRESS ─── */
+function renderProgress(){
+  const labels=['Your details','Analysing','Your score'];
+  const root=document.getElementById('step-track-root');
+  let st='<div class="step-track">';
+  labels.forEach((l,i)=>{
+    const n=i+1;
+    const cls=n<S.step?'done':n===S.step?'active':'';
+    const inner=n<S.step?iCheck('width="12" height="12"'):n;
+    st+=`<div class="st-item"><div class="st-bubble ${cls}">${inner}</div>${i<2?`<div class="st-connector ${n<S.step?'done':''}"></div>`:''}</div>`;
+  });
+  st+='</div><div class="st-labels">';
+  labels.forEach((l,i)=>{
+    const n=i+1;
+    const cls=n<S.step?'done':n===S.step?'active':'';
+    st+=`<div class="st-lbl ${cls}">${l}</div>`;
+  });
+  st+='</div>';
+  root.innerHTML=st;
+}
+
+/* ─── STEP 1 ─── */
+function renderStep1(){
+  const networks=['EE','O2','Vodafone','Three','Sky Mobile','iD Mobile','Virgin Mobile','Other'];
+  const lineOpts=[{v:'1-2',l:'1–2 lines'},{v:'3-5',l:'3–5 lines'},{v:'6-10',l:'6–10 lines'},{v:'11-25',l:'11–25 lines'},{v:'26-50',l:'26–50 lines'},{v:'50+',l:'50+ lines'}];
+  const contractOpts=[{v:'under-12',l:'Under 12 months'},{v:'12-24',l:'12–24 months'},{v:'24-36',l:'24–36 months'},{v:'over-36',l:'36+ months (or rolling)'},{v:'unsure',l:'Not sure'}];
+  const usageOpts=[{v:'data-heavy',l:'Data heavy'},{v:'calls-heavy',l:'Calls heavy'},{v:'mixed',l:'Mixed usage'},{v:'light',l:'Light / SIM-only'}];
+  const spendDisplay=S.spend>=5000?'£5,000+':'£'+S.spend.toLocaleString('en-GB');
+  const uploadHtml=S.fileUploaded
+    ?`<div class="upload-done">${iFileOk()}<span>${S.fileName} — uploaded. We'll reference this in your specialist review.</span></div>`
+    :`<div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-inp').click()">
+        <div class="uz-icon">${iUpload()}</div>
+        <p class="uz-main">Click to upload a recent bill</p>
+        <p class="uz-sub">PDF or image — optional, helps your specialist review</p>
+      </div>
+      <input type="file" id="file-inp" accept=".pdf,.png,.jpg,.jpeg" style="display:none">`;
+
+  document.getElementById('app').innerHTML=`
+    <div class="card">
+      <p class="card-title">Tell us about your current setup</p>
+      <p class="card-sub">Five quick inputs — your score is calculated instantly on the other side.</p>
+
+      <div class="field">
+        <label>Number of lines / SIMs</label>
+        <select id="sel-lines">
+          <option value="" ${!S.lines?'selected':''}>Select…</option>
+          ${lineOpts.map(o=>`<option value="${o.v}" ${S.lines===o.v?'selected':''}>${o.l}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Current network</label>
+        <select id="sel-net">
+          <option value="" ${!S.network?'selected':''}>Select…</option>
+          ${networks.map(n=>`<option value="${n}" ${S.network===n?'selected':''}>${n}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Monthly spend <span class="opt">(total bill inc. VAT)</span></label>
+        <div class="slider-row">
+          <input type="range" id="spend-sl" min="10" max="5000" step="10" value="${S.spend}">
+          <span class="slider-amount" id="spend-val">${spendDisplay}</span>
+        </div>
+        <div class="slider-limits"><span>£10</span><span>£5,000+</span></div>
+      </div>
+
+      <div class="field">
+        <label>How long have you been on your current contract?</label>
+        <div class="chip-grid">
+          ${contractOpts.map(o=>`<div class="chip${S.contractAge===o.v?' selected':''}" data-contract="${o.v}">${o.l}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Primary usage profile</label>
+        <div class="chip-grid">
+          ${usageOpts.map(o=>`<div class="chip${S.usage===o.v?' selected':''}" data-usage="${o.v}">${o.l}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div><span class="divider-text">Optional</span><div class="divider-line"></div></div>
+
+      <div class="field">${uploadHtml}</div>
+
+      <button class="btn btn-coral" id="btn-go" style="margin-top:1.25rem">
+        ${iTarget('width="18" height="18"')} Get My Health Score
+      </button>
+    </div>`;
+  attachStep1();
+}
+
+function attachStep1(){
+  document.getElementById('sel-lines').onchange=e=>{S.lines=e.target.value};
+  document.getElementById('sel-net').onchange=e=>{S.network=e.target.value};
+  document.getElementById('spend-sl').oninput=e=>{
+    S.spend=parseInt(e.target.value);
+    document.getElementById('spend-val').textContent=S.spend>=5000?'£5,000+':'£'+S.spend.toLocaleString('en-GB');
+  };
+  document.querySelectorAll('[data-contract]').forEach(el=>el.onclick=()=>{
+    S.contractAge=el.dataset.contract;
+    document.querySelectorAll('[data-contract]').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');
+  });
+  document.querySelectorAll('[data-usage]').forEach(el=>el.onclick=()=>{
+    S.usage=el.dataset.usage;
+    document.querySelectorAll('[data-usage]').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');
+  });
+  const fi=document.getElementById('file-inp');
+  if(fi) fi.onchange=e=>{if(e.target.files&&e.target.files[0]){S.fileUploaded=true;S.fileName=e.target.files[0].name;renderStep1()}};
+  document.getElementById('btn-go').onclick=()=>{
+    if(!S.lines||!S.network||!S.contractAge||!S.usage){
+      alert('Please complete all five fields to generate your health score.');return;
+    }
+    goLoading();
+  };
+}
+
+/* ─── STEP 2 ─── */
+function goLoading(){
+  S.step=2;renderProgress();
+  document.getElementById('app').innerHTML=`
+    <div class="card loading-wrap">
+      <div class="loader-ring"><div class="ring-a"></div><div class="ring-b"></div></div>
+      <p class="loading-h">Scoring your account</p>
+      <p class="loading-msg" id="lmsg">${MSGS[0]}</p>
+      <div class="loading-track"><div class="loading-fill"></div></div>
+    </div>`;
+  let i=0;
+  const iv=setInterval(()=>{i++;const el=document.getElementById('lmsg');if(el)el.textContent=MSGS[i%MSGS.length];},700);
+  setTimeout(()=>{clearInterval(iv);S.step=3;renderProgress();renderResults();},2900);
+}
+
+/* ─── STEP 3 ─── */
+function renderResults(){
+  const sc=calcScore();
+  const gr=gradeFromScore(sc.overall);
+  const signal=overspendSignal(sc.perLine,sc.lines);
+  const net=sc.net;
+  const usageCfg=USAGE_CONFIG[S.usage]||USAGE_CONFIG['mixed'];
+  const circumference=Math.PI*2*50;
+  const dashOffset=circumference*(1-sc.overall/100);
+
+  // dial colour based on grade
+  const dialStroke=gr.dialColor;
+
+  // Score verdict text
+  let verdictText='';
+  if(sc.overall>=75) verdictText='Your account appears broadly healthy, though a specialist review may still surface improvements.';
+  else if(sc.overall>=50) verdictText='Your account shows warning signals. A review is recommended to confirm where savings are available.';
+  else verdictText='Your account shows multiple high-risk indicators. Businesses in this profile typically achieve significant savings after a specialist review.';
+
+  const html=`
+    <!-- SCORE HERO -->
+    <div class="score-hero fade-in" id="r0">
+      <div class="score-hero-inner">
+        <div class="score-dial-wrap">
+          <div class="score-dial">
+            <svg viewBox="0 0 120 120">
+              <circle class="dial-bg" cx="60" cy="60" r="50"/>
+              <circle class="dial-fg" cx="60" cy="60" r="50"
+                stroke="${dialStroke}"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${circumference}"
+                id="dial-arc"/>
+            </svg>
+            <div class="dial-center">
+              <div class="dial-num" id="dial-num">0</div>
+              <div class="dial-denom">/100</div>
+            </div>
+          </div>
+        </div>
+        <div class="score-hero-text">
+          <div class="score-grade-label" style="color:${dialStroke}">${gr.grade}</div>
+          <div class="score-verdict">Mobile Cost<br>Health Score</div>
+          <div class="score-desc">${verdictText}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERSPEND SIGNAL -->
+    <div class="signal-card ${signal.type} fade-in" id="r1">
+      <div class="signal-eyebrow">${signal.label}</div>
+      <div class="signal-val">${signal.val}</div>
+      <div class="signal-desc">${signal.desc}</div>
+    </div>
+
+    <!-- BENCHMARK CARD -->
+    <div class="bench-card fade-in" id="r2">
+      <div class="bench-header">
+        <div class="bench-icon" style="background:rgba(30,45,94,.07)">${iTarget('width="18" height="18" stroke="var(--navy)"')}</div>
+        <div>
+          <div class="bench-label">Market Benchmark</div>
+          <div class="bench-title">Your spend vs current UK business rates</div>
+        </div>
+      </div>
+      <div class="bench-bars">
+        ${renderBenchBar('Your per-line spend','£'+sc.perLine+'/line',sc.benchPct,sc.perLine<=BENCH.market?'var(--green)':sc.perLine<=BENCH.high?'var(--amber)':'var(--red)',true,sc.marketPct)}
+        ${renderBenchBar('UK market midpoint','£'+BENCH.market+'/line',Math.round(BENCH.market/BENCH.premium*100),'var(--teal)',false,null)}
+        ${renderBenchBar('UK market upper range','£'+BENCH.high+'/line',Math.round(BENCH.high/BENCH.premium*100),'var(--amber)',false,null)}
+      </div>
+      <div class="bench-legend">
+        <div class="bench-leg-item"><div class="bench-leg-dot" style="background:var(--teal)"></div>Market midpoint</div>
+        <div class="bench-leg-item"><div class="bench-leg-dot" style="background:var(--amber)"></div>Upper range</div>
+        <div class="bench-leg-item"><div class="bench-leg-dot" style="background:var(--red)"></div>Above benchmark</div>
+      </div>
+    </div>
+
+    <!-- COMPONENT SCORES -->
+    <div class="scores-grid fade-in" id="r3">
+      ${scoreTile('Spend Efficiency',sc.spendScore,
+        'var(--coral)','rgba(235,94,90,.08)',_iPound(),
+        '','',
+        `£${sc.perLine}/line vs £${BENCH.market}–£${BENCH.high} UK business benchmark.`)}
+      ${scoreTile('Contract Health',sc.contractScore,
+        'var(--navy)','rgba(30,45,94,.07)',_iClock(),
+        '','',
+        sc.contractAge==='over-36'?'Contracts over 36 months are almost always out-of-market on price.':sc.contractAge==='24-36'?'Approaching the point where the market has likely moved below your current rate.':'Contract age is within normal review window.')}
+      ${scoreTile('Network Fit',sc.netScore,
+        'var(--teal)','rgba(47,168,167,.08)',_iPhone(),
+        '','',
+        net.note)}
+      ${scoreTile('Usage Alignment',sc.usageScore,
+        'var(--amber)','rgba(232,148,26,.08)',_iUsers(),
+        '','',
+        usageCfg.note)}
+    </div>
+
+    <p class="disclaimer fade-in" id="r3b">This score is a directional indicator based on your inputs benchmarked against published UK business mobile market data. It is not a quote. Exact savings depend on your specific usage, contract terms, and product mix — confirmed by your DBFB specialist.</p>
+
+    <!-- CTA -->
+    <div class="cta-section fade-in" id="r4">
+      ${renderCTA()}
+    </div>`;
+
+  document.getElementById('app').innerHTML=html;
+
+  // Staggered animations
+  setTimeout(()=>{
+    ['r0','r1','r2','r3','r3b','r4'].forEach((id,i)=>{
+      setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('show');},i*160);
+    });
+    // Animate dial
+    setTimeout(()=>{
+      const arc=document.getElementById('dial-arc');
+      if(arc){
+        const circ=Math.PI*2*50;
+        arc.style.strokeDashoffset=circ*(1-sc.overall/100);
+      }
+      // Count up number
+      let cur=0;
+      const target=sc.overall;
+      const step=Math.ceil(target/40);
+      const iv=setInterval(()=>{
+        cur=Math.min(cur+step,target);
+        const el=document.getElementById('dial-num');
+        if(el) el.textContent=cur;
+        if(cur>=target) clearInterval(iv);
+      },30);
+    },200);
+  },50);
+
+  attachCTA();
+}
+
+function renderBenchBar(label,val,pct,color,isUser,marketPct){
+  return`<div class="bench-row">
+    <div class="bench-row-header">
+      <span class="bench-row-label">${label}${isUser?' <strong>(you)</strong>':''}</span>
+      <span class="bench-row-val">${val}</span>
+    </div>
+    <div class="bench-track">
+      <div class="bench-bar" style="width:0%;background:${color}" data-w="${pct}"></div>
+      ${isUser&&marketPct?`<div class="bench-marker" style="left:${marketPct}%" title="Market midpoint"><span class="bench-marker-label">Market mid</span></div>`:''}
+    </div>
+  </div>`;
+}
+
+function scoreTile(label,score,accentColor,bgColor,iconSvg,badgeCls,badgeText,detail){
+  const safeBadgeCls=score>=70?'badge-green':(score>=45?'badge-amber':'badge-red');
+  const safeLabel=score>=70?'Within range':(score>=45?'Review':`At risk`);
+  return`<div class="score-tile">
+    <div class="tile-icon" style="background:${bgColor}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="${accentColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17">${iconSvg.replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg>
+    </div>
+    <div class="tile-label">${label}</div>
+    <div class="tile-score-row">
+      <span class="tile-score" style="color:${accentColor}">${score}</span>
+      <span class="tile-denom">/100</span>
+    </div>
+    <div class="tile-bar-bg"><div class="tile-bar-fill" style="width:0%;background:${accentColor}" data-w="${score}"></div></div>
+    <div class="badge ${safeBadgeCls}" style="margin-bottom:8px">${safeLabel}</div>
+    <div class="tile-verdict">${detail}</div>
+  </div>`;
+}
+
+function renderCTA(){
+  if(S.submitted){
+    return`<div class="thank-wrap">
+      <div class="thank-icon">${iCheck()}</div>
+      <h3 class="thank-h">You're all set, ${S.name.split(' ')[0]||'there'}</h3>
+      <p class="thank-p">Your dedicated DBFB specialist will be in touch within 1 business day to review your actual contract and confirm your saving figure.</p>
+    </div>`;
+  }
+  return`
+    <p class="cta-eyebrow">Free — no obligation</p>
+    <h2 class="cta-h2">Get your confirmed saving figure from your dedicated specialist</h2>
+    <p class="cta-sub">Your Health Score shows the indicators. Your DBFB specialist will review your actual contract, benchmark it line-by-line, and give you a confirmed saving figure — not an estimate.</p>
+    <div class="cta-grid">
+      <div class="field"><label>${iMail('width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:rgba(255,255,255,.5)"')} Full name</label><input type="text" id="cf-name" value="${S.name}" placeholder="Jane Smith"></div>
+      <div class="field"><label>${iBuild('width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:rgba(255,255,255,.5)"')} Business name</label><input type="text" id="cf-biz" value="${S.business}" placeholder="Acme Ltd"></div>
+    </div>
+    <div class="field"><label>${iMail('width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:rgba(255,255,255,.5)"')} Email address</label><input type="email" id="cf-email" value="${S.email}" placeholder="jane@acmeltd.co.uk"></div>
+    <div class="field"><label>${iPhone('width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:rgba(255,255,255,.5)"')} Phone <span class="opt" style="color:rgba(255,255,255,.35)">(optional)</span></label><input type="tel" id="cf-phone" value="${S.phone}" placeholder="07700 900000"></div>
+    <div class="consent-wrap">
+      <input type="checkbox" id="cf-consent" ${S.consent?'checked':''}>
+      <label for="cf-consent">I'd like a dedicated DBFB specialist to review my contract and confirm my saving figure. I understand this is completely free with no obligation to switch.</label>
+    </div>
+    <button class="btn btn-coral" id="btn-submit">
+      ${iArrow('width="18" height="18"')} Get My Confirmed Saving Figure
+    </button>
+    <div class="trust-strip">
+      <div class="trust-item">${iShield()} No obligation</div>
+      <div class="trust-item">${iCheck()} Completely free</div>
+      <div class="trust-item">${iStar()} Dedicated specialist</div>
+      <div class="trust-item">${iClock()} Response within 1 business day</div>
+    </div>`;
+}
+
+function attachCTA(){
+  // Animate bench bars and tile bars after show
+  setTimeout(()=>{
+    document.querySelectorAll('[data-w]').forEach(el=>{
+      el.style.width=el.dataset.w+'%';
+    });
+  },600);
+
+  const g=id=>document.getElementById(id);
+  const on=(id,ev,fn)=>{const el=g(id);if(el)el[ev]=fn};
+  on('cf-name','oninput',e=>{S.name=e.target.value});
+  on('cf-biz','oninput',e=>{S.business=e.target.value});
+  on('cf-email','oninput',e=>{S.email=e.target.value});
+  on('cf-phone','oninput',e=>{S.phone=e.target.value});
+  on('cf-consent','onchange',e=>{S.consent=e.target.checked});
+  on('btn-submit','onclick',()=>{
+    if(!S.name.trim()||!S.email.trim()){alert('Please enter your name and email to continue.');return;}
+    S.submitted=true;
+    const cta=document.getElementById('r4');
+    if(cta){cta.innerHTML=renderCTA();cta.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+}
+
+/* ─── ICON HELPER for tile (strips outer svg tag) ─── */
+// Overwrite iXxx to return just inner path data for use in scoreTile
+const _iPound=()=>'<line x1="9" y1="12" x2="15" y2="12"/><path d="M5 19h14M9 7a3 3 0 016 0v5H8"/>';
+const _iClock=()=>'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
+const _iPhone=()=>'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>';
+const _iUsers=()=>'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>';
+
+/* Rewrite scoreTile to use raw paths */
+function scoreTile(label,score,accentColor,bgColor,iconPaths,_badgeCls,_badgeText,detail){
+  const safeBadgeCls=score>=70?'badge-green':(score>=45?'badge-amber':'badge-red');
+  const safeLabel=score>=70?'Within range':(score>=45?'Needs review':'At risk');
+  return`<div class="score-tile">
+    <div class="tile-icon" style="background:${bgColor}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="${accentColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17">${iconPaths}</svg>
+    </div>
+    <div class="tile-label">${label}</div>
+    <div class="tile-score-row">
+      <span class="tile-score" style="color:${accentColor}">${score}</span>
+      <span class="tile-denom">/100</span>
+    </div>
+    <div class="tile-bar-bg"><div class="tile-bar-fill" style="width:0%;background:${accentColor}" data-w="${score}"></div></div>
+    <div class="badge ${safeBadgeCls}" style="margin-bottom:8px">${safeLabel}</div>
+    <div class="tile-verdict">${detail}</div>
+  </div>`;
+}
+
+/* ─── INIT ─── */
+renderProgress();
+renderStep1();
+</script>
+</body>
+</html>
